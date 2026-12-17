@@ -1,2 +1,2 @@
-/target
-key.pem
+target/
+certs/key.pem

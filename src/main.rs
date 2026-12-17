@@ -556,7 +556,13 @@ fn serve_listener(listener: TcpListener, acceptor: Arc<TlsAcceptor>) -> io::Resu
 
 fn main() -> io::Result<()> {
     let cert_path = env::var("TLS_CERT_PATH").unwrap_or_else(|_| "cert.pem".to_string());
-    let key_path = env::var("TLS_KEY_PATH").unwrap_or_else(|_| "key.pem".to_string());
+    let key_path = env::var("TLS_KEY_PATH").unwrap_or_else(|_| {
+        if Path::new("certs/key.pem").exists() {
+            "certs/key.pem".to_string()
+        } else {
+            "key.pem".to_string()
+        }
+    });
 
     let acceptor = Arc::new(load_tls_acceptor(
         Path::new(&cert_path),
@@ -671,7 +677,7 @@ mod tests {
 
     fn cert_and_key_paths() -> (PathBuf, PathBuf) {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        (dir.join("cert.pem"), dir.join("key.pem"))
+        (dir.join("cert.pem"), dir.join("certs").join("key.pem"))
     }
 
     fn start_tls_test_server() -> (SocketAddr, PathBuf) {
